@@ -8,8 +8,5 @@
     "test": "node --test tests/api.test.js",
     "check": "node scripts/check.mjs"
   },
-  "engines": {
-    "node": "20.x"
-  },
   "private": true
 }
