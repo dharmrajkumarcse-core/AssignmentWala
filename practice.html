@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B.Tech Coding Lab — AssignmentWala (AW)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/" aria-label="AssignmentWala Home">
+        <span class="brand-mark" aria-hidden="true">AW</span>
+        <span class="brand-text">
+          <span class="brand-name">AssignmentWala</span>
+          <span class="brand-tag">B.Tech Coding Lab</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/practice.html" aria-current="page">Coding Lab</a></li>
+          <li><a href="/chat.html">Community Messages</a></li>
+          <li><a href="/dashboard.html">Dashboard</a></li>
+          <li><a href="/admin.html">Admin</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a class="btn btn-secondary btn-sm" href="/auth.html">Student Login</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">CodeTantra &amp; HackerRank Style Practice</span>
+          <h1 style="margin-top: 10px;">B.Tech Interactive Coding Lab</h1>
+          <p>
+            Practice DSA &amp; programming assignments with live test cases in JavaScript, or draft Python/C++ solutions and send them for human mentor code review.
+          </p>
+        </div>
+        <div id="practice-user-status" class="field-hint"></div>
+      </div>
+
+      <div class="lab-shell">
+        <aside class="card lab-sidebar" aria-label="Coding problems list">
+          <h2 style="margin: 0 0 12px; font-size: 1.08rem;">Lab Assignments</h2>
+          <div id="problem-list" class="problem-list"></div>
+        </aside>
+
+        <section class="lab-workspace">
+          <article class="card" aria-labelledby="problem-title">
+            <div class="request-card-head" style="margin-bottom: 10px;">
+              <div>
+                <h2 id="problem-title" style="margin: 0 0 4px; font-size: 1.3rem;">Loading problem...</h2>
+                <div id="problem-meta" class="request-meta"></div>
+              </div>
+              <span id="problem-difficulty" class="badge badge-submitted">Easy</span>
+            </div>
+
+            <p id="problem-statement" style="color: var(--text-secondary); margin: 0 0 14px;"></p>
+
+            <div class="card-subtle" style="margin-bottom: 14px;">
+              <strong style="font-size: 0.9rem; color: var(--gold-300);">Constraints &amp; Goals</strong>
+              <ul id="problem-constraints" class="checklist" style="margin-top: 8px;"></ul>
+            </div>
+
+            <details class="faq-item">
+              <summary>Educational Approach Hint (Algorithm Concept)</summary>
+              <div id="problem-hint" class="faq-body"></div>
+            </details>
+          </article>
+
+          <article class="card" aria-labelledby="editor-heading">
+            <div class="toolbar" style="margin-bottom: 12px;">
+              <h2 id="editor-heading" style="margin: 0; font-size: 1.12rem;">Code Editor</h2>
+              <div class="toolbar-group">
+                <select id="lab-language" aria-label="Select programming language">
+                  <option value="javascript">JavaScript (Live Test Runner)</option>
+                  <option value="python">Python (Starter + Mentor Review)</option>
+                  <option value="cpp">C++ (Starter + Mentor Review)</option>
+                </select>
+                <button id="lab-reset-btn" class="btn btn-ghost btn-sm" type="button">Reset Code</button>
+              </div>
+            </div>
+
+            <div id="lab-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+            <textarea
+              id="lab-editor"
+              class="code-editor"
+              spellcheck="false"
+              aria-label="Assignment code editor"
+            ></textarea>
+
+            <div class="toolbar" style="margin-top: 14px; margin-bottom: 0;">
+              <div class="toolbar-group">
+                <button id="run-sample-btn" class="btn btn-secondary btn-sm" type="button">Run Sample Tests</button>
+                <button id="submit-all-btn" class="btn btn-primary btn-sm" type="button">Submit &amp; Check All Tests</button>
+              </div>
+              <button id="ask-mentor-btn" class="btn btn-ghost btn-sm" type="button">
+                Ask Mentor to Review Code
+              </button>
+            </div>
+
+            <div id="lab-results" class="lab-results hidden" aria-live="polite"></div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/script.js"></script>
+  <script src="/practice.js"></script>
+</body>
+</html>
+

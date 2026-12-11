@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — AssignmentWala (AW)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/" aria-label="AssignmentWala Home">
+        <span class="brand-mark" aria-hidden="true">AW</span>
+        <span class="brand-text">
+          <span class="brand-name">AssignmentWala</span>
+          <span class="brand-tag">Student Dashboard</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/practice.html">Coding Lab</a></li>
+          <li><a href="/chat.html">Community Messages</a></li>
+          <li><a href="/dashboard.html" aria-current="page">Dashboard</a></li>
+          <li><a href="/admin.html">Admin</a></li>
+        </ul>
+        <div class="nav-actions">
+          <span id="student-badge" style="font-size: 0.88rem; color: var(--text-secondary);"></span>
+          <button id="logout-btn" class="btn btn-secondary btn-sm hidden" type="button">Sign Out</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container">
+      <div id="dashboard-gate" class="card empty-state hidden">
+        <h1>Sign in to view your dashboard</h1>
+        <p style="margin-bottom: 18px;">
+          Create a student account or log in to submit assignment guidance requests and track mentor feedback.
+        </p>
+        <a class="btn btn-primary" href="/auth.html">Go to Student Login</a>
+      </div>
+
+      <div id="dashboard-content" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Your Learning Requests</h1>
+            <p>Submit an assignment prompt for an educational study outline and human mentor review.</p>
+          </div>
+          <button id="refresh-requests-btn" class="btn btn-secondary btn-sm" type="button">Refresh Status</button>
+        </div>
+
+        <section class="stats-row" aria-label="Request summary">
+          <div class="stat-card">
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value" id="stat-total">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Submitted / In Review</div>
+            <div class="stat-value" id="stat-pending">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Guidance Ready</div>
+            <div class="stat-value" id="stat-ready">0</div>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="card" aria-labelledby="request-form-heading">
+            <h2 id="request-form-heading" style="margin: 0 0 6px; font-size: 1.25rem;">
+              New Assignment Guidance Request
+            </h2>
+            <p style="margin: 0 0 18px; color: var(--text-secondary); font-size: 0.92rem;">
+              Share what you are working on and which concepts you want explained.
+            </p>
+
+            <div id="request-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+            <form id="request-form" class="form-grid" novalidate>
+              <div class="field">
+                <label for="req-title">Assignment title</label>
+                <input id="req-title" name="title" type="text" required placeholder="e.g., Microeconomics Demand Elasticity Essay" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="req-subject">Subject</label>
+                  <input
+                    id="req-subject"
+                    name="subject"
+                    type="text"
+                    list="btech-subjects"
+                    required
+                    placeholder="Pick or type subject (e.g., DSA, DBMS, OS)"
+                  />
+                  <datalist id="btech-subjects">
+                    <option value="Data Structures & Algorithms (DSA)"></option>
+                    <option value="C / C++ Programming"></option>
+                    <option value="Java & Object-Oriented Programming (OOP)"></option>
+                    <option value="Python Programming"></option>
+                    <option value="Database Management Systems (DBMS & SQL)"></option>
+                    <option value="Operating Systems (OS)"></option>
+                    <option value="Computer Networks (CN)"></option>
+                    <option value="Web Development (HTML/CSS/JS)"></option>
+                    <option value="Software Engineering & System Design"></option>
+                    <option value="Discrete Mathematics & Engineering Math"></option>
+                    <option value="Digital Logic & Computer Architecture"></option>
+                    <option value="Artificial Intelligence & Machine Learning"></option>
+                    <option value="Basic Electronics & Engineering Physics"></option>
+                    <option value="Economics / Commerce"></option>
+                    <option value="English & Technical Communication"></option>
+                  </datalist>
+                </div>
+
+                <div class="field">
+                  <label for="req-level">Education level</label>
+                  <select id="req-level" name="educationLevel" required>
+                    <option value="school_6_8">School (Classes 6–8)</option>
+                    <option value="school_9_10">School (Classes 9–10)</option>
+                    <option value="school_11_12">School (Classes 11–12)</option>
+                    <option value="btech" selected>B.Tech / Engineering</option>
+                    <option value="undergraduate">Other College / Undergraduate</option>
+                    <option value="diploma">Diploma / Certificate</option>
+                    <option value="other">Other Learner</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="req-deadline">Target deadline</label>
+                <input id="req-deadline" name="deadline" type="datetime-local" required />
+              </div>
+
+              <div class="field">
+                <label for="req-instructions">Instructions &amp; what feels unclear</label>
+                <textarea
+                  id="req-instructions"
+                  name="instructions"
+                  required
+                  placeholder="Describe the prompt, rubric requirements, what you have tried so far, and where you need concept help (minimum 20 characters)."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="req-file">Supporting file (optional)</label>
+                <input
+                  id="req-file"
+                  name="attachment"
+                  type="file"
+                  accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
+                />
+                <span class="field-hint">
+                  Allowed: PDF, DOCX, TXT, PNG, JPG up to 5 MB. Stored privately for you and your reviewer.
+                </span>
+              </div>
+
+              <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: var(--text-secondary);">
+                <input id="req-integrity" type="checkbox" required style="width: 18px; height: 18px; min-height: 18px; margin-top: 3px;" />
+                <span>
+                  I understand AssignmentWala offers educational explanations and study outlines to help me learn, not plagiarism or guaranteed grades.
+                </span>
+              </label>
+
+              <button id="request-submit" class="btn btn-primary" type="submit">Submit Request</button>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="my-requests-heading">
+            <h2 id="my-requests-heading" style="margin: 0 0 14px; font-size: 1.25rem;">
+              Submitted Requests
+            </h2>
+            <div id="requests-list" class="request-list" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/script.js"></script>
+  <script src="/portal.js"></script>
+</body>
+</html>
+

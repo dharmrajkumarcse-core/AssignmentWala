@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login &amp; Sign Up — AssignmentWala (AW)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/" aria-label="AssignmentWala Home">
+        <span class="brand-mark" aria-hidden="true">AW</span>
+        <span class="brand-text">
+          <span class="brand-name">AssignmentWala</span>
+          <span class="brand-tag">Student Portal</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/practice.html">Coding Lab</a></li>
+          <li><a href="/chat.html">Community Messages</a></li>
+          <li><a href="/dashboard.html">Dashboard</a></li>
+          <li><a href="/admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container">
+      <div class="auth-shell card">
+        <div class="tabs" role="tablist" aria-label="Authentication mode">
+          <button
+            id="tab-login"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-login"
+          >
+            Login
+          </button>
+          <button
+            id="tab-signup"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-signup"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <div id="auth-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+        <!-- Login Form -->
+        <form id="panel-login" class="form-grid" novalidate>
+          <div>
+            <h1 style="margin: 0 0 4px; font-size: 1.45rem;">Welcome back</h1>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem;">
+              Sign in to track your assignment requests and mentor guidance.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" />
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="login-submit">Sign In</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="panel-signup" class="form-grid hidden" novalidate>
+          <div>
+            <h1 style="margin: 0 0 4px; font-size: 1.45rem;">Create student account</h1>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem;">
+              Start submitting study requests for AI-assisted outlines and human mentor feedback.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="signup-name">Full name</label>
+            <input id="signup-name" name="name" type="text" autocomplete="name" required placeholder="e.g., Aarav Sharma" />
+          </div>
+
+          <div class="field">
+            <label for="signup-email">Email address</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="student@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="signup-level">Education level</label>
+            <select id="signup-level" name="educationLevel" required>
+              <option value="school_6_8">School (Classes 6–8)</option>
+              <option value="school_9_10">School (Classes 9–10)</option>
+              <option value="school_11_12">School (Classes 11–12)</option>
+              <option value="btech" selected>B.Tech / Engineering</option>
+              <option value="undergraduate">Other College / Undergraduate</option>
+              <option value="diploma">Diploma / Certificate</option>
+              <option value="other">Other Learner</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <input
+              id="signup-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              placeholder="At least 8 characters"
+            />
+            <span class="field-hint">Use at least 8 characters with at least one letter and one number.</span>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="signup-submit">Create Student Account</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/script.js"></script>
+  <script src="/portal.js"></script>
+</body>
+</html>
+

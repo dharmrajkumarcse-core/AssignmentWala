@@ -1,0 +1,8 @@
+.env
+data/
+uploads/
+node_modules/
+*.log
+*.lnk
+
+https://github.com/dharmrajkumarcse-core/assignmentwala.git

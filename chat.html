@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Study Chat — AssignmentWala (AW)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/" aria-label="AssignmentWala Home">
+        <span class="brand-mark" aria-hidden="true">AW</span>
+        <span class="brand-text">
+          <span class="brand-name">AssignmentWala</span>
+          <span class="brand-tag">Open Study Chat</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/practice.html">Coding Lab</a></li>
+          <li><a href="/chat.html" aria-current="page">Community Messages</a></li>
+          <li><a href="/dashboard.html">Dashboard</a></li>
+          <li><a href="/admin.html">Admin</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a class="btn btn-secondary btn-sm" href="/auth.html">Student Login</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Community Messages — Open for All</span>
+          <h1 style="margin-top: 10px;">Community Messages</h1>
+          <p>
+            Open for all school and B.Tech students: ask concept doubts, discuss coding lab approaches, and learn together. A <strong>30-second cooldown</strong> applies after each message sent.
+          </p>
+        </div>
+        <button id="chat-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh Chat</button>
+      </div>
+
+      <div class="chat-layout">
+        <section class="card" aria-labelledby="chat-feed-heading">
+          <div class="toolbar" style="margin-bottom: 12px;">
+            <h2 id="chat-feed-heading" style="margin: 0; font-size: 1.15rem;">Community Messages</h2>
+            <span id="chat-cooldown-pill" class="badge badge-submitted">30s Cooldown Rule</span>
+          </div>
+
+          <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+        </section>
+
+        <aside class="card" aria-labelledby="chat-compose-heading">
+          <h2 id="chat-compose-heading" style="margin: 0 0 6px; font-size: 1.15rem;">Send a Message</h2>
+          <p id="chat-identity-note" style="margin: 0 0 16px; color: var(--text-secondary); font-size: 0.9rem;">
+            Keep messages respectful and focused on learning. Avoid sharing personal phone numbers or private emails.
+          </p>
+
+          <div id="chat-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+          <form id="chat-form" class="form-grid" novalidate>
+            <div class="field" id="chat-name-field">
+              <label for="chat-author-name">Display name</label>
+              <input id="chat-author-name" name="authorName" type="text" maxlength="30" placeholder="e.g., StudyGuest" />
+            </div>
+
+            <div class="field">
+              <label for="chat-topic">Topic / B.Tech Subject</label>
+              <select id="chat-topic" name="topic">
+                <option value="General Study">General Study</option>
+                <option value="DSA &amp; Coding Lab">DSA &amp; Coding Lab</option>
+                <option value="C / C++ / Java / Python">C / C++ / Java / Python</option>
+                <option value="DBMS &amp; SQL">DBMS &amp; SQL</option>
+                <option value="Operating Systems">Operating Systems</option>
+                <option value="Computer Networks">Computer Networks</option>
+                <option value="Web Development">Web Development</option>
+                <option value="AI &amp; Machine Learning">AI &amp; Machine Learning</option>
+                <option value="Engineering Mathematics">Engineering Mathematics</option>
+                <option value="Digital Logic &amp; COA">Digital Logic &amp; COA</option>
+                <option value="School Science &amp; Math">School Science &amp; Math</option>
+                <option value="Exam Prep">Exam Prep</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="chat-message">Message</label>
+              <textarea
+                id="chat-message"
+                name="message"
+                maxlength="500"
+                required
+                placeholder="Ask about a concept or share a helpful study tip (2-500 characters)..."
+              ></textarea>
+              <span class="field-hint" id="chat-char-count">0 / 500 characters</span>
+            </div>
+
+            <button id="chat-submit-btn" class="btn btn-primary" type="submit">Send Message</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="/script.js"></script>
+  <script src="/chat.js"></script>
+</body>
+</html>
+

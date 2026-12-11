@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin &amp; Mentor Dashboard — AssignmentWala (AW)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/" aria-label="AssignmentWala Home">
+        <span class="brand-mark" aria-hidden="true">AW</span>
+        <span class="brand-text">
+          <span class="brand-name">AssignmentWala</span>
+          <span class="brand-tag">Mentor &amp; Admin Review</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-navigation" class="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/practice.html">Coding Lab</a></li>
+          <li><a href="/chat.html">Community Messages</a></li>
+          <li><a href="/dashboard.html">Student Dashboard</a></li>
+          <li><a href="/admin.html" aria-current="page">Admin</a></li>
+        </ul>
+        <div class="nav-actions">
+          <span id="admin-badge" style="font-size: 0.88rem; color: var(--text-secondary);"></span>
+          <button id="admin-logout-btn" class="btn btn-secondary btn-sm hidden" type="button">Sign Out</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container">
+      <section id="admin-login-shell" class="auth-shell card hidden">
+        <h1 style="margin: 0 0 6px; font-size: 1.45rem;">Mentor / Admin Sign In</h1>
+        <p style="margin: 0 0 18px; color: var(--text-secondary); font-size: 0.92rem;">
+          Sign in with an admin account configured in your server <code>.env</code> file to review student requests.
+        </p>
+
+        <div id="admin-auth-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+        <form id="admin-login-form" class="form-grid" novalidate>
+          <div class="field">
+            <label for="admin-email">Admin email</label>
+            <input id="admin-email" type="email" required placeholder="mentor@example.com" />
+          </div>
+          <div class="field">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" type="password" required placeholder="Enter admin password" />
+          </div>
+          <button id="admin-login-submit" class="btn btn-primary" type="submit">Sign In as Admin</button>
+        </form>
+      </section>
+
+      <section id="admin-forbidden" class="card empty-state hidden">
+        <h1>Admin access required</h1>
+        <p style="margin-bottom: 18px;">
+          You are signed in as a student. Only authorized mentors/admins can review all student requests.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a class="btn btn-primary" href="/dashboard.html">Go to Student Dashboard</a>
+          <button id="switch-to-admin-btn" class="btn btn-secondary" type="button">Sign Out &amp; Switch Account</button>
+        </div>
+      </section>
+
+      <section id="admin-content" class="hidden">
+        <div class="page-header">
+          <div>
+            <h1>Assignment Review Queue</h1>
+            <p>Review student briefs, download attachments securely, and publish concept-focused guidance.</p>
+          </div>
+          <button id="admin-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh Queue</button>
+        </div>
+
+        <div class="stats-row" aria-label="Queue summary">
+          <div class="stat-card">
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value" id="admin-stat-total">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Submitted / In Review</div>
+            <div class="stat-value" id="admin-stat-open">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Needs Clarification</div>
+            <div class="stat-value" id="admin-stat-clarify">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Guidance Ready / Done</div>
+            <div class="stat-value" id="admin-stat-done">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <label for="filter-status" class="field-hint" style="font-size: 0.88rem; color: var(--text-secondary);">Status:</label>
+              <select id="filter-status">
+                <option value="">All statuses</option>
+                <option value="submitted">Submitted</option>
+                <option value="in_review">In Review</option>
+                <option value="needs_clarification">Needs Clarification</option>
+                <option value="guidance_ready">Guidance Ready</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="toolbar-group">
+              <input id="filter-search" type="text" placeholder="Search title, subject, student..." aria-label="Search requests" />
+              <button id="apply-filters-btn" class="btn btn-secondary btn-sm" type="button">Apply</button>
+            </div>
+          </div>
+
+          <div id="admin-alert" class="alert hidden" role="status" aria-live="polite"></div>
+          <div id="admin-requests-list" class="request-list" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/script.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
+
