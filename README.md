@@ -108,8 +108,17 @@ For moving this MVP online within a **₹0–₹2,000** budget, **Supabase Free 
 | Backups | **None on Free tier** | Export table backups periodically |
 | Paid upgrade | **Pro starts at \$25/month** | Exceeds the ₹2,000 budget, so stay on Free tier until revenue covers it |
 
-### Deploying to Supabase Later
-1. Create a free Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
-2. Put `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `.env` — keep `SUPABASE_SERVICE_ROLE_KEY` strictly on the server (never in `portal.js`, `admin.js`, or HTML).
-3. Configure a custom SMTP provider in Supabase Auth before opening signups publicly so you do not hit the 2 emails/hour built-in limit.
+### Deploying to Vercel + Supabase Free Tier (₹0)
+
+Vercel Serverless Functions have a read-only filesystem (`EROFS` if writing to `./data` or `./uploads`) and a 4.5 MB request body limit. This repo includes [`vercel.json`](./vercel.json), [`api/index.js`](./api/index.js), and [`src/supabaseStore.js`](./src/supabaseStore.js) so it deploys cleanly on Vercel when connected to Supabase:
+
+1. **Create a free Supabase project** at [supabase.com](https://supabase.com) and run [`supabase/schema.sql`](./supabase/schema.sql) in **SQL Editor** (creates `aw_users`, `aw_requests`, `aw_chat_messages`, `aw_practice_attempts`, and the private `assignment-attachments` bucket).
+2. **Import the GitHub repo in Vercel** (Framework Preset: **Other**; leave Build Command and Output Directory empty).
+3. **Add Environment Variables in Vercel** (Project Settings -> Environment Variables):
+   - `SUPABASE_URL`: your Supabase Project URL (`https://<project>.supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY`: your Supabase `service_role` secret key (**server-only**, never in frontend JS)
+   - `SESSION_SECRET`: random 64-char hex string (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+   - `ADMIN_EMAIL` & `ADMIN_PASSWORD`: credentials for `/admin.html`
+   - `MAX_UPLOAD_MB=4` (keeps uploads safely under Vercel's 4.5 MB body limit)
+4. **Redeploy** in Vercel. Check `https://your-app.vercel.app/api/health` — it should report `"status": "ok"` and `"storageBackend": "supabase"`.
 

@@ -6,22 +6,27 @@ const root = process.cwd();
 
 const jsFiles = [
   'server.js',
+  'api/index.js',
   'script.js',
   'portal.js',
   'admin.js',
   'chat.js',
   'practice.js',
   'practice-worker.js',
+  'src/app.js',
   'src/env.js',
   'src/auth.js',
   'src/rateLimit.js',
   'src/validation.js',
   'src/multipart.js',
   'src/store.js',
+  'src/supabaseStore.js',
   'src/practiceProblems.js',
   'tests/api.test.js',
   'scripts/check.mjs',
 ];
+
+JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
 
 for (const rel of jsFiles) {
   const full = path.join(root, rel);

@@ -36,8 +36,10 @@ export function loadDotEnv(envFilePath = path.resolve(process.cwd(), '.env')) {
 }
 
 export function getConfig(rootDir = process.cwd()) {
+  const isVercel = Boolean(process.env.VERCEL);
   const port = Number(process.env.PORT || 3000);
-  const maxUploadMb = Math.min(Math.max(Number(process.env.MAX_UPLOAD_MB || 5), 1), 10);
+  const rawMaxUploadMb = Number(process.env.MAX_UPLOAD_MB || 4);
+  const maxUploadMb = Math.min(Math.max(rawMaxUploadMb, 1), isVercel ? 4 : 10);
 
   let sessionSecret = (process.env.SESSION_SECRET || '').trim();
   let ephemeralSecret = false;
@@ -49,20 +51,27 @@ export function getConfig(rootDir = process.cwd()) {
 
   const dataDir = path.resolve(rootDir, process.env.DATA_DIR || './data');
   const uploadDir = path.resolve(rootDir, process.env.UPLOAD_DIR || './uploads');
+  const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
+  const supabaseServiceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
   return {
     rootDir,
+    isVercel,
     port: Number.isFinite(port) && port >= 0 ? port : 3000,
+    host: (process.env.HOST || (isVercel ? '0.0.0.0' : '127.0.0.1')).trim(),
     sessionSecret,
     ephemeralSecret,
     dataDir,
     uploadDir,
+    supabaseUrl,
+    supabaseServiceRoleKey,
+    hasSupabase: Boolean(supabaseUrl && supabaseServiceRoleKey),
     maxUploadBytes: maxUploadMb * 1024 * 1024,
     maxUploadMb,
     adminEmail: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
     adminPassword: process.env.ADMIN_PASSWORD || '',
     adminName: (process.env.ADMIN_NAME || 'AssignmentWala Mentor').trim(),
-    isProduction: process.env.NODE_ENV === 'production',
+    isProduction: process.env.NODE_ENV === 'production' || isVercel,
   };
 }
 

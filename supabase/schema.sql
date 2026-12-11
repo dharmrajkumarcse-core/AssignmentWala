@@ -1,14 +1,18 @@
 -- ============================================================================
--- AssignmentWala (AW) — Supabase Free Tier Schema & Row-Level Security (RLS)
--- Run in Supabase SQL Editor when moving from local MVP to Supabase cloud.
+-- AssignmentWala (AW) — Supabase Free Tier Schema & Private Storage
+-- Run this SQL once in Supabase Dashboard -> SQL Editor before deploying.
+-- All tables enable RLS with no public anon policies: traffic routes through
+-- the AssignmentWala server (/api/*) using SUPABASE_SERVICE_ROLE_KEY.
 -- ============================================================================
 
 create extension if not exists pgcrypto;
 
--- 1. User profiles linked to Supabase Auth
-create table if not exists public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  full_name text not null check (char_length(full_name) between 2 and 80),
+-- 1. Users (students & admin mentors)
+create table if not exists public.aw_users (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 80),
+  email text not null unique check (char_length(email) <= 120),
+  password_hash text not null,
   role text not null default 'student' check (role in ('student', 'admin')),
   education_level text not null default 'undergraduate' check (
     education_level in ('school_6_8', 'school_9_10', 'school_11_12', 'btech', 'undergraduate', 'diploma', 'other')
@@ -16,42 +20,14 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
-alter table public.profiles enable row level security;
-
--- Helper function to check admin role without recursive RLS loops
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.profiles
-    where id = auth.uid() and role = 'admin'
-  );
-$$;
-
-create policy "Users can view own profile"
-  on public.profiles for select
-  using (auth.uid() = id or public.is_admin());
-
-create policy "Users can insert own student profile"
-  on public.profiles for insert
-  with check (auth.uid() = id and role = 'student');
-
-create policy "Users can update own non-role fields"
-  on public.profiles for update
-  using (auth.uid() = id)
-  with check (
-    auth.uid() = id
-    and role = (select p.role from public.profiles p where p.id = auth.uid())
-  );
+alter table public.aw_users enable row level security;
 
 -- 2. Assignment Guidance Requests
-create table if not exists public.assignment_requests (
+create table if not exists public.aw_requests (
   id uuid primary key default gen_random_uuid(),
-  student_id uuid not null references public.profiles (id) on delete cascade,
+  student_id uuid not null references public.aw_users (id) on delete cascade,
+  student_name text not null,
+  student_email text not null,
   title text not null check (char_length(title) between 5 and 120),
   subject text not null check (char_length(subject) between 2 and 60),
   education_level text not null check (
@@ -62,41 +38,57 @@ create table if not exists public.assignment_requests (
   status text not null default 'submitted' check (
     status in ('submitted', 'in_review', 'needs_clarification', 'guidance_ready', 'completed')
   ),
-  study_outline text,
+  study_outline text default '',
   mentor_notes text default '',
-  attachment_path text,
-  attachment_name text,
+  reviewed_by text,
+  attachment_original_name text,
+  attachment_stored_name text,
+  attachment_mime_type text,
   attachment_size integer check (attachment_size is null or (attachment_size > 0 and attachment_size <= 5242880)),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
-alter table public.assignment_requests enable row level security;
+create index if not exists idx_aw_requests_student_id on public.aw_requests (student_id, created_at desc);
+alter table public.aw_requests enable row level security;
 
-create policy "Students view own requests and admins view all"
-  on public.assignment_requests for select
-  using (auth.uid() = student_id or public.is_admin());
+-- 3. Community Messages (Open Study Chat with 30-second cooldown)
+create table if not exists public.aw_chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  author_id text not null,
+  author_name text not null check (char_length(author_name) between 2 and 30),
+  author_role text not null default 'guest' check (author_role in ('student', 'admin', 'guest')),
+  topic text not null default 'General Study' check (char_length(topic) between 2 and 40),
+  message text not null check (char_length(message) between 2 and 500),
+  created_at timestamptz not null default now()
+);
 
-create policy "Students create own requests as submitted"
-  on public.assignment_requests for insert
-  with check (
-    auth.uid() = student_id
-    and status = 'submitted'
-    and coalesce(mentor_notes, '') = ''
-  );
+create index if not exists idx_aw_chat_author_created on public.aw_chat_messages (author_id, created_at desc);
+alter table public.aw_chat_messages enable row level security;
 
-create policy "Admins review and update requests"
-  on public.assignment_requests for update
-  using (public.is_admin())
-  with check (public.is_admin());
+-- 4. B.Tech Coding Lab Saved Attempts
+create table if not exists public.aw_practice_attempts (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.aw_users (id) on delete cascade,
+  problem_id text not null,
+  language text not null check (language in ('javascript', 'python', 'cpp')),
+  code text not null check (char_length(code) between 5 and 10000),
+  passed_count integer not null check (passed_count >= 0),
+  total_count integer not null check (total_count > 0),
+  solved boolean not null default false,
+  updated_at timestamptz not null default now(),
+  unique (student_id, problem_id)
+);
 
--- 3. Private Storage Bucket for Student Attachments (5 MB max, safe MIME list)
+alter table public.aw_practice_attempts enable row level security;
+
+-- 5. Private Storage Bucket for Student Attachments (4 MB safe for Vercel serverless)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'assignment-attachments',
   'assignment-attachments',
   false,
-  5242880,
+  4194304,
   array[
     'application/pdf',
     'text/plain',
@@ -106,57 +98,3 @@ values (
   ]
 )
 on conflict (id) do nothing;
-
-create policy "Students upload only inside their own user folder"
-  on storage.objects for insert
-  to authenticated
-  with check (
-    bucket_id = 'assignment-attachments'
-    and (storage.foldername(name))[1] = auth.uid()::text
-  );
-
-create policy "Students read own files and admins read all files"
-  on storage.objects for select
-  to authenticated
-  using (
-    bucket_id = 'assignment-attachments'
-    and (
-      (storage.foldername(name))[1] = auth.uid()::text
-      or public.is_admin()
-    )
-  );
-
--- 4. Open Study Chat with server-side 30-second cooldown
-create table if not exists public.chat_messages (
-  id uuid primary key default gen_random_uuid(),
-  author_id uuid references public.profiles (id) on delete set null,
-  author_name text not null check (char_length(author_name) between 2 and 30),
-  author_role text not null default 'student' check (author_role in ('student', 'admin', 'guest')),
-  topic text not null default 'General Study' check (char_length(topic) between 2 and 40),
-  message text not null check (char_length(message) between 2 and 500),
-  created_at timestamptz not null default now()
-);
-
-alter table public.chat_messages enable row level security;
-
-create policy "Anyone can read open study chat"
-  on public.chat_messages for select
-  using (true);
-
-create policy "Authenticated users post with 30s cooldown"
-  on public.chat_messages for insert
-  to authenticated
-  with check (
-    auth.uid() = author_id
-    and not exists (
-      select 1 from public.chat_messages m
-      where m.author_id = auth.uid()
-        and m.created_at > now() - interval '30 seconds'
-    )
-  );
-
-create policy "Admins can delete chat messages"
-  on public.chat_messages for delete
-  to authenticated
-  using (public.is_admin());
-

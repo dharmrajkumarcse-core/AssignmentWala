@@ -29,8 +29,9 @@ export function buildEducationalStudyOutline({ title, subject, educationLevel, i
  * Local JSON store with serialized writes and atomic rename.
  * Keeps a clean repository interface so swapping to Supabase later is straightforward.
  */
-export function createStore(dataDir) {
+export function createStore(dataDir, uploadDir = path.resolve(dataDir, '..', 'uploads')) {
   fs.mkdirSync(dataDir, { recursive: true });
+  fs.mkdirSync(uploadDir, { recursive: true });
   const dbPath = path.join(dataDir, 'db.json');
 
   if (!fs.existsSync(dbPath)) {
@@ -124,6 +125,22 @@ export function createStore(dataDir) {
       });
     },
 
+    async saveUploadedFile(storedFilename, buffer) {
+      const destination = path.resolve(uploadDir, path.basename(storedFilename));
+      if (!destination.startsWith(path.resolve(uploadDir))) {
+        throw new Error('Invalid upload path.');
+      }
+      fs.writeFileSync(destination, buffer);
+    },
+
+    async readUploadedFile(storedFilename) {
+      const resolved = path.resolve(uploadDir, path.basename(storedFilename));
+      if (!resolved.startsWith(path.resolve(uploadDir)) || !fs.existsSync(resolved)) {
+        return null;
+      }
+      return fs.readFileSync(resolved);
+    },
+
     async createRequest({ studentId, studentName, studentEmail, title, subject, educationLevel, instructions, deadline, attachment }) {
       return mutateDb((db) => {
         const now = new Date().toISOString();
@@ -191,6 +208,17 @@ export function createStore(dataDir) {
       const messages = readDb().chatMessages;
       const safeLimit = Math.min(Math.max(Number(limit) || 60, 1), 200);
       return messages.slice(-safeLimit);
+    },
+
+    async getLastChatMessageAt(authorId) {
+      if (!authorId) return null;
+      const messages = readDb().chatMessages;
+      for (let i = messages.length - 1; i >= 0; i -= 1) {
+        if (messages[i].authorId === authorId) {
+          return new Date(messages[i].createdAt).getTime();
+        }
+      }
+      return null;
     },
 
     async createChatMessage({ authorId, authorName, authorRole, topic, message }) {

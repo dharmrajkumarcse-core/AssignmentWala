@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 import { createServer } from '../server.js';
+import { createSupabaseStore } from '../src/supabaseStore.js';
 
 function futureIso(daysAhead = 3) {
   return new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000).toISOString();
@@ -508,4 +509,96 @@ test('Auth endpoint rate limiting blocks excessive attempts with 429', async (t)
   });
   assert.equal(blocked.status, 429);
   assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
+});
+
+test('Vercel unconfigured mode returns 503 cleanly without EROFS disk errors', async (t) => {
+  const { server } = await createServer({
+    rootDir: process.cwd(),
+    isVercel: true,
+    hasSupabase: false,
+    supabaseUrl: '',
+    supabaseServiceRoleKey: '',
+    sessionSecret: 'test-session-secret-32-bytes-minimum-1234',
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const healthRes = await fetch(`${baseUrl}/api/health`);
+  assert.equal(healthRes.status, 200);
+  const health = await healthRes.json();
+  assert.equal(health.status, 'misconfigured');
+  assert.equal(health.storageBackend, 'unconfigured');
+
+  const reqRes = await fetch(`${baseUrl}/api/requests`);
+  assert.equal(reqRes.status, 503);
+});
+
+test('Supabase store adapter handles users, requests, storage, and chat via REST API', async () => {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (url, options = {}) => {
+    calls.push({ url: String(url), method: options.method || 'GET', headers: options.headers || {} });
+
+    if (String(url).includes('/rest/v1/aw_users?email=eq.')) {
+      return new Response(JSON.stringify([]), { status: 200 });
+    }
+    if (String(url).endsWith('/rest/v1/aw_users') && options.method === 'POST') {
+      const body = JSON.parse(options.body);
+      return new Response(
+        JSON.stringify([
+          {
+            id: 'user-uuid-1',
+            name: body.name,
+            email: body.email,
+            password_hash: body.password_hash,
+            role: body.role,
+            education_level: body.education_level,
+            created_at: '2026-12-11T00:00:00Z',
+          },
+        ]),
+        { status: 201 }
+      );
+    }
+    if (String(url).includes('/storage/v1/object/assignment-attachments/file1.pdf') && options.method === 'POST') {
+      return new Response(JSON.stringify({ Key: 'assignment-attachments/file1.pdf' }), { status: 200 });
+    }
+    if (String(url).includes('/storage/v1/object/assignment-attachments/file1.pdf') && options.method === 'GET') {
+      return new Response(Buffer.from('%PDF-1.4\n'), { status: 200 });
+    }
+    if (String(url).includes('/rest/v1/aw_chat_messages?author_id=eq.')) {
+      return new Response(JSON.stringify([{ created_at: new Date().toISOString() }]), { status: 200 });
+    }
+
+    return new Response(JSON.stringify([]), { status: 200 });
+  };
+
+  try {
+    const store = createSupabaseStore({
+      supabaseUrl: 'https://demo.supabase.co',
+      serviceRoleKey: 'service-role-secret-test',
+    });
+
+    const user = await store.createUser({
+      name: 'Dharm Raj',
+      email: 'dharm@example.com',
+      passwordHash: 'scrypt$00$00',
+      role: 'student',
+      educationLevel: 'btech',
+    });
+    assert.equal(user.id, 'user-uuid-1');
+    assert.equal(user.educationLevel, 'btech');
+
+    await store.saveUploadedFile('file1.pdf', Buffer.from('%PDF-1.4\n'), 'application/pdf');
+    const downloaded = await store.readUploadedFile('file1.pdf');
+    assert.equal(downloaded.toString('utf8'), '%PDF-1.4\n');
+
+    const lastTs = await store.getLastChatMessageAt('user-uuid-1');
+    assert.ok(typeof lastTs === 'number' && lastTs > 0);
+    assert.ok(calls.some((c) => c.headers.apikey === 'service-role-secret-test'));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
