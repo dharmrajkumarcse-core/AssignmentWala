@@ -176,8 +176,16 @@ export async function createApp(overrides = {}) {
       });
       storageBackend = 'supabase';
     } else if (!config.isVercel) {
-      store = createStore(config.dataDir, config.uploadDir);
-      storageBackend = 'local';
+      try {
+        store = createStore(config.dataDir, config.uploadDir);
+        storageBackend = 'local';
+      } catch (err) {
+        if (err && (err.code === 'EROFS' || err.code === 'EACCES' || err.code === 'EPERM')) {
+          storageBackend = 'unconfigured';
+        } else {
+          throw err;
+        }
+      }
     } else {
       storageBackend = 'unconfigured';
     }

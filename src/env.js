@@ -36,9 +36,16 @@ export function loadDotEnv(envFilePath = path.resolve(process.cwd(), '.env')) {
 }
 
 export function getConfig(rootDir = process.cwd()) {
-  const isVercel = Boolean(process.env.VERCEL);
+  const isVercel = Boolean(
+    process.env.VERCEL ||
+      process.env.VERCEL_ENV ||
+      process.env.VERCEL_URL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.LAMBDA_TASK_ROOT
+  );
   const port = Number(process.env.PORT || 3000);
-  const rawMaxUploadMb = Number(process.env.MAX_UPLOAD_MB || 4);
+  const parsedUploadMb = Number(process.env.MAX_UPLOAD_MB);
+  const rawMaxUploadMb = Number.isFinite(parsedUploadMb) && parsedUploadMb > 0 ? parsedUploadMb : 4;
   const maxUploadMb = Math.min(Math.max(rawMaxUploadMb, 1), isVercel ? 4 : 10);
 
   let sessionSecret = (process.env.SESSION_SECRET || '').trim();

@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
+import http from 'node:http';
 import { createServer } from '../server.js';
 import { createSupabaseStore } from '../src/supabaseStore.js';
+import vercelHandler from '../api/index.js';
 
 function futureIso(daysAhead = 3) {
   return new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000).toISOString();
@@ -533,6 +535,29 @@ test('Vercel unconfigured mode returns 503 cleanly without EROFS disk errors', a
 
   const reqRes = await fetch(`${baseUrl}/api/requests`);
   assert.equal(reqRes.status, 503);
+});
+
+test('api/index.js Vercel handler normalizes rewritten ?path= URLs cleanly', async (t) => {
+  const prevVercel = process.env.VERCEL;
+  process.env.VERCEL = '1';
+
+  const server = http.createServer((req, res) => vercelHandler(req, res));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  t.after(async () => {
+    if (prevVercel === undefined) {
+      delete process.env.VERCEL;
+    } else {
+      process.env.VERCEL = prevVercel;
+    }
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  const res = await fetch(`${baseUrl}/api/index?path=practice/problems`);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.ok(Array.isArray(data.problems) && data.problems.length >= 6);
 });
 
 test('Supabase store adapter handles users, requests, storage, and chat via REST API', async () => {
