@@ -40,8 +40,11 @@ AssignmentWala is an **AI + Human academic guidance** MVP for school and college
 ├── portal.js           # Student auth & dashboard client logic
 ├── admin.js            # Admin review dashboard client logic
 ├── chat.js             # Open study chat & cooldown countdown logic
-├── server.js           # Zero-dependency Node.js HTTP server & API
+├── api/index.js        # Vercel serverless entrypoint
+├── vercel.json         # Vercel routing & CSP security headers
 ├── src/
+│   ├── localServer.js  # Local Node.js HTTP server (`npm start`)
+│   ├── router.js       # Shared HTTP route & security handler
 │   ├── env.js          # .env loader and runtime config
 │   ├── auth.js         # scrypt hashing & HMAC-signed HttpOnly cookies
 │   ├── rateLimit.js    # Sliding-window rate limiter & 30s chat cooldown

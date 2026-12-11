@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 import http from 'node:http';
-import { createServer } from '../server.js';
+import { createServer } from '../src/localServer.js';
 import { createSupabaseStore } from '../src/supabaseStore.js';
 import vercelHandler from '../api/index.js';
 

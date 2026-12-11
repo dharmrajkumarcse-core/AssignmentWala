@@ -3,15 +3,13 @@
   "version": "0.1.0",
   "description": "AssignmentWala (AW) — AI + Human educational guidance MVP",
   "type": "module",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node src/localServer.js",
     "test": "node --test tests/api.test.js",
     "check": "node scripts/check.mjs"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "20.x"
   },
   "private": true
 }
-

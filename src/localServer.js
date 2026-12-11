@@ -2,7 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { createApp } from './src/app.js';
+import { createApp } from './router.js';
 
 export async function createServer(overrides = {}) {
   const { handleRequest, config, store, storageBackend } = await createApp(overrides);

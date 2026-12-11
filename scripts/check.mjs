@@ -5,7 +5,6 @@ import { execFileSync } from 'node:child_process';
 const root = process.cwd();
 
 const jsFiles = [
-  'server.js',
   'api/index.js',
   'script.js',
   'portal.js',
@@ -13,7 +12,8 @@ const jsFiles = [
   'chat.js',
   'practice.js',
   'practice-worker.js',
-  'src/app.js',
+  'src/localServer.js',
+  'src/router.js',
   'src/env.js',
   'src/auth.js',
   'src/rateLimit.js',
